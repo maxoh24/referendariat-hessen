@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<!-- Referendariat in Hessen. Eine Datei ohne Build-Schritt. Daten: Freigabe laut Datenblock im Skript. Erzeugt mit skripte/tool_daten.py aus phase4/tool_vorlage.html. -->
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zulassung zum Referendariat in Hessen</title>
+<meta name="claude:search" content="Interaktive Übersicht, ab welcher Note und mit wie vielen Wartepunkten Bewerber in Hessen zum juristischen Vorbereitungsdienst zugelassen wurden, ausgewertet aus einem Jura-Forum seit 2021. Liniengrafik mit Verlauf je Einstellungstermin, Monatsvergleich, ein Rechner für den voraussichtlichen Start und Ideen für die Wartezeit. Auch bekannt als Referendariat-Rechner oder Zulassungsgrenzen Hessen.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Design: ruhig, warm, viel Weißraum. Ein Akzent (Blau), sonst Graustufen.
+   Typo: Fraunces für Titel und große Zahlen, Inter für alles andere, Ziffern tabellarisch.
+   Layout: eine Spalte, max. 720px, Tabs als Segment-Leiste, Karten mit feiner Linie statt Schatten.
+   Diagramme: SVG in voller Breite, Beschriftung nur an Achsen, Werte über eine Ausleseleiste.
+   Farbe trägt nie allein Bedeutung: Stufen haben immer Text (leicht/mittel/schwer, Prozent).
+   Hell/Dunkel folgt dem System; alle Flächen über light-dark()-Variablen. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#f6f7f9,#12151b);--surface:light-dark(#ffffff,#1a1f27);--ink:light-dark(#1d2330,#e6eaf0);
+ --muted:light-dark(#667085,#98a2b3);--line:light-dark(#e3e7ee,#2c333e);--soft:light-dark(#eef1f5,#232a34);
+ --accent:light-dark(#3b6e99,#7fb0d8);--accent-ink:light-dark(#2c5a80,#a8c9e6);--accent2:light-dark(#4f9e93,#79c2b6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.wrap{max-width:900px;margin:0 auto;padding:28px 16px 40px}
+h1{font:600 28px/1.15 Fraunces,Georgia,serif;margin:0}
+.sub{color:var(--muted);font-size:13px;margin:4px 0 20px}
+h2{font:600 16px/1.3 Inter,sans-serif;margin:0 0 2px}
+.hint{color:var(--muted);font-size:13px;margin:0 0 12px}
+.tabs{display:grid;grid-template-columns:repeat(2,1fr);gap:2px;background:var(--soft);border-radius:12px;padding:3px;margin-bottom:22px;position:sticky;top:0;z-index:2}
+.tabs button{all:unset;cursor:pointer;text-align:center;min-height:44px;border-radius:9px;font-size:14px;font-weight:500;color:var(--muted)}
+.tabs button[aria-selected=true]{background:var(--surface);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
+.tabs button:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+[hidden]{display:none!important}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:10px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 10px}
+.stat b{display:block;font:600 24px/1.1 Fraunces,serif;color:var(--accent-ink)}
+.stat span{display:block;font-size:12px;color:var(--muted);margin-top:4px;line-height:1.3}
+.read{min-height:42px;font-size:13px;color:var(--muted);margin:0 0 6px}
+.read b{color:var(--ink);font-weight:600}
+.fig{width:100%;position:relative}
+.tt{position:absolute;pointer-events:none;transform:translate(-50%,-100%);background:var(--soft);color:var(--ink);box-shadow:0 0 0 1px var(--line),0 4px 14px rgb(0 0 0/.08);font:500 12px/1.3 Inter,sans-serif;padding:5px 8px;border-radius:6px;white-space:nowrap;z-index:3}
+.gt{display:flex;gap:18px;align-items:baseline;flex-wrap:wrap}
+.gt .t{all:unset;cursor:pointer;font:600 16px/1.3 Inter,sans-serif;color:var(--muted);padding-bottom:3px;border-bottom:2px solid transparent}
+.gt .t[aria-selected=true]{color:var(--ink);border-bottom-color:var(--accent)}
+.gt .tw{white-space:nowrap}
+.gcard{position:relative}.gt .info{position:static}.gt .info::after{inset:auto}
+.gcard .gt .info.l .tip{left:16px;right:16px;top:50px;bottom:auto;transform:none;width:auto;max-width:420px}
+.ch{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+@media (max-width:520px){.ch{flex-direction:column;gap:8px;margin-bottom:10px}}
+.seg{display:inline-flex;background:var(--soft);border-radius:9px;padding:2px;flex:none}
+.seg button{all:unset;cursor:pointer;font-size:12.5px;font-weight:500;color:var(--muted);padding:6px 10px;border-radius:7px;min-height:20px}
+.seg button[aria-pressed=true]{background:var(--surface);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
+.wk{stroke:var(--muted);stroke-width:1.5;stroke-linecap:round}.ce{stroke:var(--muted);stroke-width:3;stroke-linecap:round}
+.mh{fill:var(--soft);opacity:0}.mh.on{opacity:1}
+.yl{stroke:var(--line);stroke-width:1;opacity:.7}
+.hit{fill:transparent;cursor:default}
+.fig svg{display:block;width:100%}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--muted);margin-top:6px}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px;box-shadow:inset 0 0 0 1px var(--line)}
+svg text{font:11px Inter,sans-serif;fill:var(--muted)}
+.gl{stroke:var(--line);stroke-width:1}
+.bd{fill:var(--accent);opacity:.22}.bd.u{opacity:.1}
+.ln{fill:none;stroke:var(--accent);stroke-width:1.2;stroke-linejoin:round;opacity:.4}
+.pr{fill:none;stroke:var(--accent);stroke-width:1.2;stroke-dasharray:4 4;opacity:.45}
+.dt{fill:var(--accent);stroke:var(--surface);stroke-width:1.5}
+.dt.p{opacity:.55}
+.dt.on{stroke:var(--accent);stroke-width:3;fill:var(--surface)!important}
+.wd{border-top:1px solid var(--line);margin-top:10px;padding-top:12px}
+.wd select{width:auto;height:36px;font-weight:600;font-size:14px;padding:0 10px;margin:0 0 10px}
+.wd dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 16px;margin:0;font-size:14px}
+.wd dt{color:var(--muted)}.wd dd{margin:0}
+.wn{color:var(--muted);font-size:12.5px;margin:10px 0 0}
+.ntip{position:absolute;z-index:5;background:var(--ink);color:var(--bg);font:500 12px/1.35 Inter,sans-serif;padding:7px 10px;border-radius:8px;max-width:260px;text-wrap:pretty}
+.nrwg{cursor:pointer}.nrwg .ac{fill:var(--accent-ink)}
+.zone{fill:var(--soft)}
+.nrw{stroke:var(--muted);stroke-width:1;stroke-dasharray:3 3}.nrwt{font-size:11px;fill:var(--muted);paint-order:stroke;stroke:var(--surface);stroke-width:4px;stroke-linejoin:round}
+.guide{stroke:var(--ink);stroke-width:1;opacity:.35}
+.grid{display:grid;grid-template-columns:40px repeat(6,minmax(0,1fr));gap:4px;font-size:12px}
+.grid .h{color:var(--muted);text-align:center;padding-bottom:2px}
+.grid .y{color:var(--muted);display:flex;align-items:center}
+.cell{all:unset;cursor:pointer;min-height:48px;padding:0 2px;border-radius:8px;display:flex;align-items:center;justify-content:center;gap:5px;position:relative;font-size:14px;font-weight:600;white-space:nowrap;line-height:1}
+.cell .sep{font-weight:400;opacity:.45}
+.cell .q{position:absolute;top:3px;right:5px;font-size:11px;font-weight:600;opacity:.7}
+@media (max-width:520px){.cell{font-size:12.5px;gap:3px}.cell .u{display:none}.cell .q{top:2px;right:3px}}
+@media (max-width:380px){.cell{font-size:11.5px;gap:2px;padding:0}.grid{gap:2px}}
+@media (max-width:350px){.cell{font-size:10.5px;gap:1px}.grid{grid-template-columns:28px repeat(6,minmax(0,1fr))}}
+.cn{background:var(--soft)}
+.cell[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:0;z-index:1}
+.empty{min-height:48px}
+dl{display:grid;grid-template-columns:96px 1fr;gap:8px 12px;margin:12px 0 0;font-size:14px}
+dt{color:var(--muted)}dd{margin:0}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.top h3{font:600 20px/1.2 Fraunces,serif;margin:0}
+.amp{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--muted);white-space:nowrap}
+.amp i{width:9px;height:9px;border-radius:50%;background:var(--line)}
+.amp .on.r{background:var(--bad)}.amp .on.a{background:var(--mid)}.amp .on.g{background:var(--ok)}
+.amp span{margin-left:4px}
+a{color:var(--accent-ink);text-underline-offset:3px}
+
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.col{background:var(--soft);border-radius:12px;padding:12px;display:flex;flex-direction:column}
+.col h4{margin:0 0 8px;font-size:13px;font-weight:600;display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.col h4 span{font-weight:500;color:var(--accent-ink);white-space:nowrap}
+.col .big{flex:1;display:flex;align-items:center;justify-content:center;padding:10px 0 14px;font:600 30px/1.1 Fraunces,serif}
+.info{all:unset;position:relative;cursor:help;display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;margin:-14px 0 0 3px;border-radius:50%;font:600 11px Inter,sans-serif;color:var(--muted);box-shadow:inset 0 0 0 1px var(--line)}
+.info::after{content:"";position:absolute;inset:-4px}
+.info .tip{display:none;position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);width:max-content;max-width:190px;white-space:normal;text-align:center;background:var(--ink);color:var(--bg);font:500 12px/1.35 Inter,sans-serif;padding:7px 10px;border-radius:8px;z-index:5}
+.info.open .tip{display:block}.info .tip{max-width:min(300px,calc(100vw - 32px))!important}
+.col p{margin:0;font-size:13px;color:var(--muted);line-height:1.4}
+.col .mx{margin-bottom:8px}
+.rows{display:grid;grid-template-columns:auto 1fr;gap:5px 10px;font-size:13px}
+.rows b{font-weight:600;white-space:nowrap}
+.foot{margin:12px 0 0;font-size:13px;color:var(--muted)}
+@media (max-width:560px){.cols{grid-template-columns:1fr}}
+.quota{display:flex;gap:2px;height:10px;border-radius:5px;overflow:hidden;margin-top:5px}
+.quota i:nth-child(1){background:var(--accent)}.quota i:nth-child(2){background:color-mix(in oklab,var(--accent) 55%,var(--surface))}.quota i:nth-child(3){background:color-mix(in oklab,var(--accent) 25%,var(--surface))}
+.ql{display:flex;flex-wrap:wrap;gap:2px 14px;margin-top:6px;font-size:13px;color:var(--muted)}.ql b{color:var(--ink);font-weight:600}
+dl.sum{margin-top:0;grid-template-columns:max-content minmax(0,1fr);column-gap:20px}dl.sum dt{white-space:nowrap}
+.st{font-weight:600}
+.mt{font-size:13px;color:var(--muted);white-space:nowrap}
+@media (max-width:520px){dl.sum{grid-template-columns:max-content minmax(0,1fr);gap:8px 14px}}
+@media (max-width:400px){dl.sum{grid-template-columns:1fr;gap:2px}dl.sum dd{margin-bottom:10px}.mt{display:block;white-space:normal;margin-bottom:6px}dl.sum dd br{display:none}}
+.now .nx{display:flex;flex-direction:column;gap:2px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.now .nx b{font:600 24px/1.2 Fraunces,serif;color:var(--accent-ink)}.now .nx b span{color:var(--ink)}
+@media (max-width:400px){.now .nx b{font-size:20px}}
+@media (max-width:340px){.now .nx b{font-size:18px}}
+.now .k{font-size:13px;color:var(--muted)}
+.now .last{margin-bottom:8px}
+.now .stats{grid-template-columns:repeat(2,minmax(0,1fr));margin:0}
+.now .stat{background:var(--soft);border:0}
+.now .stat{position:relative;display:flex;align-items:center;justify-content:center;min-height:104px;padding:12px}.now .stat .lb{position:absolute;top:12px;left:12px;font-weight:600;color:var(--ink);font-size:13px;line-height:1.2}
+.now .stat b{text-align:center;margin:0}
+@media (max-width:520px){.now .stat{min-height:124px}}
+.info.lnk{display:inline;width:auto;height:auto;margin:0;box-shadow:none;border-radius:0;font:inherit;color:var(--accent-ink);text-decoration:none}
+.info.l .tip{left:-8px;right:auto;transform:none;max-width:240px;text-align:left}
+.tip{hyphens:manual;-webkit-hyphens:manual;text-wrap:pretty}
+@media (min-width:480px){.info.l .tip{max-width:300px}}
+.info.r .tip{left:auto;right:-8px;transform:none;text-align:left}
+.now .stat span:not(.lb){text-align:center}
+ul.why{margin:8px 0 0;padding-left:18px;font-size:14px}ul.why li{margin-bottom:6px}
+.tag{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:1px 8px;margin-left:6px;font-weight:400;vertical-align:1px}
+.calc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:stretch}
+.rows{display:grid;grid-template-columns:auto minmax(0,164px);justify-content:space-between;align-items:center;column-gap:16px;row-gap:10px;grid-auto-rows:minmax(44px,auto);margin-top:0}
+.row{display:contents;font-size:14px;color:var(--muted)}
+.row .fsw{width:100%;justify-content:center;cursor:default}.row #note::placeholder{color:var(--muted);opacity:.55}.row .step{width:100%}.row select{width:100%}
+#out{display:flex;flex-direction:column}#out h2,.cin h2{text-align:center}
+#out .res{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;margin:10px 0 4px}
+#out .ph0{flex:1;display:flex;align-items:center;justify-content:center;text-align:center}
+.calc .card{margin-bottom:0}.calc .form{grid-template-columns:1fr}
+
+@media (max-width:719px){.calc{grid-template-columns:1fr}}
+@media (max-width:420px){.cin{padding:16px 12px}.row select{padding:0 8px;font-size:14px}}
+.f.fsr{flex-direction:row;align-items:center;gap:12px;align-self:end;height:44px}
+.form{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:12px}
+label.f{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted)}
+input[type=text],select{font:16px Inter,sans-serif;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:10px;height:44px;padding:0 12px;width:100%}
+.step{display:grid;grid-template-columns:44px 1fr 44px;height:44px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.step button{all:unset;cursor:pointer;text-align:center;font-size:20px;color:var(--ink);background:var(--soft)}
+.step input[type=text]{border:0;border-radius:0;height:100%;padding:0;text-align:center;min-width:0;background:transparent}.step input:focus-visible{outline:none}.nstep:focus-within{box-shadow:0 0 0 2px var(--accent)}
+.step output{display:flex;align-items:center;justify-content:center;font-size:16px;color:var(--ink)}
+.sw{display:flex;align-items:center;gap:10px;height:44px;cursor:pointer;color:var(--ink);font-size:15px}
+.sw input{appearance:none;width:42px;height:24px;border-radius:99px;background:var(--line);position:relative;margin:0;cursor:pointer;flex:none}
+.sw input::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--surface);transition:left .15s}
+.sw input:checked{background:var(--accent)}.sw input:checked::after{left:21px}
+.res{margin-top:6px}
+.res .v{font:600 30px/1.15 Fraunces,serif;color:var(--accent-ink);margin:2px 0}
+.res .w{font-size:14px}
+.bar{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:16px}
+.slot{border-radius:10px;padding:8px 2px;text-align:center;border:1px solid var(--line);background:light-dark(color-mix(in oklab,#3b6e99 calc(6% + var(--p)*50%),#fff),color-mix(in oklab,#7fb0d8 calc(8% + var(--p)*42%),#1a1f27))}
+.slot .m{font-size:12px;color:var(--ink);opacity:.8;white-space:nowrap}.slot .p{font-size:15px;font-weight:600;white-space:nowrap}
+.slot.hi{border:2px solid var(--ink);padding:7px 3px}
+.go{all:unset;cursor:pointer;display:inline-flex;align-items:center;min-height:44px;margin-top:12px;color:var(--accent-ink);font-weight:500;font-size:14px}
+.ideas{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media (max-width:620px){.ideas{grid-template-columns:1fr}}
+.idea{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:6px}
+.idea h3{font:600 17px/1.25 Fraunces,serif;margin:0}
+.idea p{margin:0;font-size:14px;color:var(--muted);flex:1}
+.idea a,.idea .ph{font-size:14px;font-weight:500;min-height:44px;display:inline-flex;align-items:center;align-self:flex-end}
+.idea .ph{color:var(--muted);font-style:italic}
+footer{margin-top:28px;font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+@media (max-width:520px){.wrap{padding-top:20px}.ideas{grid-template-columns:1fr}.stat b{font-size:21px}dl{grid-template-columns:100px 1fr}}
+@media (max-width:400px){.grid{grid-template-columns:32px repeat(6,minmax(0,1fr));gap:3px}.slot .p{font-size:14px}}
+@media (max-width:330px){.form{grid-template-columns:1fr}}
+
+/* Ergänzungen Phase 4 */
+.dt.h{fill:var(--rot)}
+.axl{stroke:var(--muted);stroke-width:1.2;stroke-linecap:square}
+.tt.det{background:var(--soft);white-space:normal;width:max-content;max-width:min(380px,calc(100% - 8px));padding:9px 12px 10px;border-radius:10px;font:400 13px/1.4 Inter,sans-serif;text-align:left}
+.tt.det.dn{transform:translate(-50%,0)}
+.tt.det.dn:not(.mvtt){transform:none}  /* 2026-12-20 19:47: linke obere Ecke am Punkt, Box rechts darunter */
+.tt .th{font-weight:600;font-size:14px;padding-bottom:5px;margin-bottom:6px;border-bottom:1px solid var(--line)}
+.tt dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:3px 12px;margin:0}
+.tt dt{color:var(--muted)}.tt dd{margin:0}.tt .mt{white-space:normal;font-size:12px}
+.sub .sep{margin:0 14px;font-weight:700;color:var(--ink)}
+.sub a{color:inherit}
+.gl{stroke:color-mix(in oklab,var(--line) 70%,var(--surface))}#fg .gl,#fg .yl{shape-rendering:crispEdges}.gl.ev{stroke:color-mix(in oklab,var(--line) 80%,var(--muted))}
+#fg .yl{stroke:color-mix(in oklab,var(--line) 80%,var(--muted));opacity:1}
+.axa{fill:none;stroke:var(--muted);stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}
+.ntip p{margin:0}.ntip p+p{margin-top:5px}
+/* Rechner (2026-12-20): kleinere Felder, Termin-Leiste */
+.row .step{width:auto;justify-self:center;grid-template-columns:22px 64px 22px;height:40px}
+.step button{font-size:17px}
+.trow{grid-column:1/-1;display:grid;gap:8px;font-size:14px;color:var(--muted);margin-top:2px}
+.tms{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.tms button{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:7px 2px;min-height:44px;border-left:1px solid var(--line);color:var(--ink)}
+.tms button:first-child{border-left:0}
+.tms .m{font-size:14px;font-weight:600;line-height:1.1}.tms .y{font-size:11px;color:var(--muted);opacity:.8;line-height:1.1}
+.tms button[aria-checked=true]{background:var(--accent);color:var(--surface)}.tms button[aria-checked=true] .y{color:var(--surface)}
+.tms button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+@media (max-width:360px){.tms .m{font-size:12.5px}}
+/* 2026-12-20 18:55: Termin-Leiste neben dem Label, kleinere Stepper */
+.trow{grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:14px}
+.tms button{padding:5px 0;min-height:38px}.tms .m{font-size:12.5px}.tms .y{font-size:10px}
+.row .step{grid-template-columns:20px 52px 20px;height:32px;border-radius:8px}
+.row .step button{font-size:15px}.row .step input[type=text],.row .step output{font-size:14px}
+.cin{container-type:inline-size}
+/* 2026-12-20 19:10: Rechner und Ergebnis in einem Kasten, Ideen in einem Kasten mit Kreuz-Teilung */
+.calc{background:var(--surface);border:1px solid var(--line);border-radius:14px;gap:0;margin-bottom:10px}
+.calc>.card{border:0;border-radius:0;background:none;margin:0}
+/* 2026-12-20 19:19: Trennlinie mit Abstand zum Rand */
+.calc{position:relative}.calc>#out{position:relative}
+.calc>#out::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:1px;background:var(--line);pointer-events:none}
+@media (max-width:719px){.calc>#out::before{top:0;bottom:auto;left:12px;right:12px;width:auto;height:1px}}
+.gcard .calc{border:0;background:none;border-radius:0;margin:34px -16px -16px}.gcard .ideas{margin:38px -16px -16px}#fg .mv{padding-top:29px}.gcard #out{padding-bottom:0}.gcard #out .res{margin:0 0 3px}  /* 2026-12-20 19:59: Ergebnis mittig zwischen Überschrift und Boxende */  /* 2026-12-20 19:50: Inhalte beginnen auf Höhe der Pfeilspitze der Verlauf-Achse */.gcard .calc[hidden],.gcard .ideas[hidden],.gcard .fig[hidden]{display:none}
+/* 2026-12-20 19:33: blasse senkrechte Linien zwischen den Überschriften */
+.gtab.seg{flex-wrap:wrap;row-gap:10px;align-items:center;justify-content:space-evenly;width:calc(100% + 32px);margin:0 -16px}.gcard .ch .gtt{flex:1;min-width:0}  /* 2026-12-20 19:58: Boxrand zählt als Trennlinie, alle Überschriften mittig zwischen ihren Enden */.gcard .gtab.seg button[data-v]{margin:0;text-align:center}  /* 2026-12-20 19:50: Überschriften über die Breite verteilt, gleiche Abstände */.gtab.seg button[data-v],.gtab.seg button[data-v="t"]{margin-right:0}
+.gtab .tsep{width:1px;height:16px;background:var(--line);margin:0;align-self:center}
+@media (max-width:560px){.gtab.seg button[data-v]{font-size:14px}.gcard .gtab.seg{display:grid;grid-template-columns:1fr 1px 1fr;row-gap:12px}.gcard .gtab .tsep:nth-of-type(2){display:none}.gcard .gtab.seg button[data-v]{justify-self:center}}  /* schmal: 2 × 2, Trennlinie mittig */
+/* 2026-12-20 19:33: Termin-Buttons schmaler, seitlicher Abstand etwa ein Viertel */
+.tms{width:max-content;max-width:100%;justify-self:end}.trow{contain:inline-size}.tms button{padding:5px 3px}
+.ideas{gap:0}
+.idea{background:none;border:0;border-radius:0}
+/* 2026-12-20 19:16: Kreuz mit gleichem Abstand zum Rand, gleich große Felder, kleinere/blassere Links */
+.ideas{position:relative;grid-auto-rows:1fr;margin-top:4px}
+.ideas::before,.ideas::after{content:"";position:absolute;background:var(--line);pointer-events:none}
+.ideas::before{left:50%;top:12px;bottom:12px;width:1px}
+.ideas::after{top:50%;left:12px;right:12px;height:1px}
+.ideas .idea{padding:12px 16px;gap:4px}
+.ideas .idea a,.ideas .idea .ph{font-size:12.5px;min-height:0;margin-top:2px;color:var(--muted)}
+.ideas .idea a{text-decoration-color:color-mix(in oklab,var(--muted) 50%,transparent)}
+@media (max-width:620px){.ideas{grid-auto-rows:auto}.ideas::before,.ideas::after{display:none}.ideas .idea{position:relative}.ideas .idea+.idea::before{content:"";position:absolute;top:0;left:12px;right:12px;height:1px;background:var(--line)}}
+@container (max-width:380px){.trow{grid-template-columns:1fr;row-gap:8px}.tms{justify-self:start}}
+.mv{display:grid;grid-template-columns:1fr 1fr;align-items:center}
+.mvg{min-width:0;padding-right:16px}
+.mvt{margin:0;padding-left:16px;border-left:1px solid var(--line);font-size:13px}
+.mvt dt{color:var(--muted)}.mvt dd{margin:0;color:var(--ink);white-space:nowrap}.mvt .td{display:inline-block;min-width:1.1em;margin-left:6px;font-weight:700;color:var(--accent-ink);text-align:center}
+.mvt .mt{grid-column:1/-1;margin:4px 0 0;font-size:11.5px;color:var(--muted);text-wrap:pretty}
+@media (max-width:540px){.mv{grid-template-columns:1fr;gap:12px}.mvg{padding-right:0}.mvt{padding:12px 0 0;border-left:0;border-top:1px solid var(--line)}}
+.gtab.seg{display:flex;align-items:flex-end;gap:0;background:none;padding:0;border-radius:0}
+.gtab.seg button[data-v]{font:600 16px/1.15 Inter,sans-serif;color:var(--muted);padding:0 0 3px;margin-right:18px;border-radius:0;border-bottom:2px solid transparent;min-height:0;box-shadow:none;background:none}
+.gtab.seg button[data-v][aria-pressed=true]{color:var(--ink);border-bottom-color:var(--ink);box-shadow:none;background:none}
+.gtab.seg button[data-v="t"],.gtab.seg button[data-v="c"]{margin-right:30px}.vnote{margin:12px 0 0;font-size:12px;color:var(--muted);text-wrap:pretty}.gtab.seg .info{margin:0 18px 0 1px;padding:0;min-height:0;align-self:flex-start;font:600 16px/1 Inter,sans-serif;color:var(--accent-ink)}
+.gtab.seg button[data-v]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.gcard .gtab.seg .info{position:relative}.gcard .gtab .info .tip{top:calc(100% + 8px);bottom:auto;left:-8px;right:auto;transform:none}
+.gl.gv{opacity:.75}
+.tt.mvtt{white-space:nowrap;width:auto}
+.gdl{font:600 11px Inter,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--surface);stroke-width:5px;stroke-linejoin:round;pointer-events:none}
+.tms button.ny:not([aria-checked=true]){background:var(--soft)}  /* 2026-12-20: Folgejahr leicht grau */
+.mvs{font:700 12px Inter,sans-serif;fill:var(--accent-ink)}
+.mvt p{margin:0}.mvt p+p{margin-top:7px}
+.mt2{stroke:var(--line);stroke-width:1;opacity:.5}
+.sel{stroke:light-dark(#c4433d,#ef7d77);stroke-width:1.4;fill:none;pointer-events:none}
+.dt.lw{fill:var(--surface);stroke:var(--rot);stroke-width:1.6}
+.lg{margin:6px 0 0;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.lg .ld{width:8px;height:8px;border-radius:50%;border:1.6px solid var(--rot);flex:none}
+#ov{--rot:var(--accent)} /* 2026-12-20 15:57: Punkte wieder blau */
+.gtt .hd{display:inline-block;font:600 16px/1.15 Inter,sans-serif;color:var(--ink);padding:0 12px 2px 0;border-bottom:2px solid var(--ink)}
+.gtt .hint{margin:5px 0 0}.gcard .ch{margin-bottom:12px}
+.tip a{color:inherit}
+.nrwt .sx{font-size:9px}
+footer{display:block;margin-top:10px}footer .src{margin:0 0 20px;text-align:right}footer .erl{margin:4px 0 20px;text-align:right;text-wrap:pretty}footer .fr{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}footer .fr a{margin-left:auto}
+.mt.blk{display:block;white-space:normal}
+.so{margin:0 0 2px}.so:last-child{margin:0}
+.ntip a{color:inherit}.ntip{pointer-events:auto}
+.nrwg text{cursor:pointer}
+.sub{margin-bottom:20px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Zulassung zum Referendariat in Hessen</h1>
+<p class="sub">von <a href="https://www.reddit.com/user/Maxoh24" target="_blank" rel="noopener">u/Maxoh24</a><b class="sep" aria-hidden="true">|</b><span id="kopf"></span></p>
+
+
+<section id="ov">
+ <div class="card">
+  <dl class="sum">
+   <dt>Einstellungstermine</dt><dd><span class="st">Januar, März, Mai, Juli, September, November</span></dd>
+   <dt>Standorte</dt><dd id="sto"></dd>
+   <dt>Wartezeit</dt><dd><span class="st" id="wzo"></span><button type="button" class="info l lnk" aria-label="Quelle zur Wartezeit">*<span class="tip" role="tooltip">Angabe laut OLG Frankfurt am Main, Tendenz steigend. <a href="https://ordentliche-gerichtsbarkeit.hessen.de/karriere/rechtsreferendarausbildung/einstellungsverfahren" target="_blank" rel="noopener">Zur Website des OLG</a></span></button></dd>
+   <dt>Platzvergabe<button type="button" class="info l lnk" aria-label="Erklärung zur Vergabe">*<span class="tip" role="tooltip">Die Zulassung zum Referendariat in Hessen erfolgt unabhängig von den gewählten Standorten. Erst in einem zweiten Schritt werden alle Zugelassenen auf die Landgerichtsbezirke verteilt.</span></button></dt><dd><div class="ql" style="margin-top:0"><span><b>50 %</b> Bestenliste (Note)</span><span><b>35 %</b> Warteliste<button type="button" class="info r lnk" aria-label="Erklärung zur Warteliste">*<span class="tip" role="tooltip">Zuerst kommen alle mit den meisten Wartepunkten zum Zug, dann die nächste Stufe. Bei gleich vielen Wartepunkten entscheidet die Note. Ein im Freischuss abgelegtes 1. Examen zählt dabei +1 Punkt, aber nur auf der Warteliste, nicht in der Bestenliste. Beispiel: 8,7 Punkte im Freischuss zählen wie 9,7 und haben Vorrang vor 9,5 Punkten im Verbesserungsversuch. Wer einen angebotenen Platz nicht annimmt, erhält keinen Wartepunkt, und alle bestehenden Wartepunkte verfallen (so seit September 2022; zuvor verfiel nur der im Vortermin erhaltene Wartepunkt).</span></button></span><span><b>15 %</b> Härtefälle<button type="button" class="info r lnk" aria-label="Erklärung zu Härtefällen">*<span class="tip" role="tooltip">Härtefall ist ein Nachteil, der bei strengem Maßstab erheblich über das übliche Maß hinausgeht, etwa eine Schwerbehinderung, behördlich nachgewiesene soziale oder familiäre Umstände oder unverschuldete Studienzeitverluste. Die Gründe musst du mit dem Antrag schriftlich darlegen und nachweisen.</span></button></span></div></dd>
+  </dl>
+ </div>
+ <div class="card gcard">
+  <div class="ch"><div class="gtt"><div class="seg gtab" data-f="v" role="group" aria-label="Ansicht"><button type="button" data-v="t" aria-pressed="true">Verlauf</button><span class="tsep" aria-hidden="true"></span><button type="button" data-v="m" aria-pressed="false">Monatsvergleich</button><span class="tsep" aria-hidden="true"></span><button type="button" data-v="c" aria-pressed="false">Rechner</button><span class="tsep" aria-hidden="true"></span><button type="button" data-v="i" aria-pressed="false">Ideen für die Wartezeit</button></div></div></div>
+  <div class="fig" id="fg"></div>
+  <p class="vnote" id="vn">Bei den Punktzahlen handelt es sich jeweils um die niedrigste Punktzahl im Forum „Zur letzten Instanz“, die im jeweiligen Durchgang ausgereicht hat; die tatsächlich erforderliche Punktzahl dürfte niedriger sein.</p>
+ <!-- 2026-12-20 19:33: Rechner und Ideen als weitere Überschriften neben Monatsvergleich -->
+ <div class="calc" id="rcp" hidden>
+ <div class="card cin">
+  <div class="rows">
+   <div class="row"><span>Freischuss</span><span class="sw fsw"><input type="checkbox" id="fs" role="switch" aria-label="Freischuss"></span></div>
+   <div class="row"><label for="note">Gesamtnote</label><div class="step nstep"><button type="button" id="nm" aria-label="Note um 0,1 verringern">−</button><input type="text" id="note" inputmode="decimal" placeholder="9,5" autocomplete="off"><button type="button" id="np" aria-label="Note um 0,1 erhöhen">+</button></div></div>
+   <div class="row">Wartepunkte<div class="step"><button type="button" id="wm" aria-label="Wartepunkte verringern">−</button><output id="wp" aria-label="Wartepunkte">0</output><button type="button" id="wpl" aria-label="Wartepunkte erhöhen">+</button></div></div>
+   <div class="trow"><span class="tl" id="tml">Termin</span><select id="tm" hidden aria-hidden="true" tabindex="-1"></select><div class="tms" id="tms" role="radiogroup" aria-labelledby="tml"></div></div>
+  </div>
+ </div>
+ <div class="card" id="out" aria-live="polite"></div>
+ </div>
+ <div class="ideas" id="ideasw" hidden>
+  <div class="idea"><h3>WiMi in einer Kanzlei</h3><p>Praxis sammeln und Geld verdienen, oft schon ab zwei Tagen pro Woche.</p><a href="https://www.talentrocket.de/jura-jobs/j/wissenschaftliche-mitarbeiter" target="_blank" rel="noopener">Stellenanzeigen bei TalentRocket →</a></div>
+  <div class="idea"><h3>Vorbereitung aufs Ref</h3><p>Mit Vorsprung in die erste Station!</p><span class="ph">Details folgen</span></div>
+  <div class="idea"><h3>Verbesserungsversuch</h3><p>Mehr als die Hälfte der Teilnehmer verbessern sich und steigern ihre Note durchschnittlich um 1,5 Punkte!</p></div>
+  <div class="idea"><h3>Durchatmen</h3><p>Mach mal Pause. Du hast sie dir verdient &lt;3</p><a href="https://thenicestplace.net/" target="_blank" rel="noopener">need a hug? →</a></div>
+ </div>
+ </div>
+</section>
+
+<footer id="ft"><p class="src">Daten: Forum „Zur letzten Instanz“</p></footer>
+</div>
+
+<script>
+/* Datenblock erzeugt von skripte/tool_daten.py aus Freigabe v2026-12-20-v9 (Stand 2026-12-20). SHA-256 (Anfang): termine.csv 885b01633260, termin_stufen.csv 383b1298ad1c, wartezeiten.csv aff12b537fbf, zahlen_amtlich.csv 347fb351c966, quellen_amtlich.csv 50f442d54298.
+   Termine, Detailzeilen: termine.csv, termin_stufen.csv. Niveau/Pools: letzte 6 bzw. 12 Termine mit Wert, Kappung [0.1, 0.9].
+   Wartezeiten-Übersicht: wartezeiten.csv (nur vollstaendig = ja, ohne Personenkennung). Feste Angaben: Q09, Q11, Q08 (zahlen_amtlich.csv, quellen_amtlich.csv). */
+const DATA={"freigabe":"v2026-12-20-v9","stand":"2026-12-20","kopf":"Stand: 20.12.2026","NOW":37,"LAST":41,"LASTD":36,"termine":[{"k":0,"id":"2021-01","g":9.07,"ga":"belegt","w":1,"wa":"vermutlich","st":"abgeschlossen","bl":"9,0 Punkte","wr":[["1 WP","7,7 + Freischuss unbekannt<br>7,4 + Freischuss unbekannt abgelehnt"]],"n":65,"nb":8,"lw":false,"hw":""},{"k":1,"id":"2021-03","g":9.2,"ga":"belegt","w":1,"wa":"vermutlich","st":"abgeschlossen","bl":"9,2 Punkte","wr":[["1 WP","9,2 + Freischuss unbekannt<br>8,4 + Freischuss unbekannt abgelehnt"]],"n":70,"nb":11,"lw":false,"hw":""},{"k":2,"id":"2021-05","g":8.99,"ga":"belegt","w":1,"wa":"vermutlich","st":"abgeschlossen","bl":"8,9 Punkte","wr":[["1 WP","8,4 + Freischuss<br>6,9 + Freischuss unbekannt abgelehnt"]],"n":67,"nb":9,"lw":false,"hw":""},{"k":3,"id":"2021-07","g":8.8,"ga":"belegt","w":1,"wa":"vermutlich","st":"abgeschlossen","bl":"8,8 Punkte","wr":[["1 WP","7,9 + Freischuss"]],"n":57,"nb":8,"lw":false,"hw":""},{"k":4,"id":"2021-09","g":8.3,"ga":"ungefaehr","w":1,"wa":"vermutlich","st":"abgeschlossen","bl":"8,3 Punkte","wr":[["1 WP","7,9 + Freischuss"]],"n":35,"nb":4,"lw":false,"hw":""},{"k":5,"id":"2021-11","g":9.0,"ga":"belegt","w":1,"wa":"vermutlich","st":"abgeschlossen","bl":"9,0 Punkte","wr":[["1 WP","9,2 + Freischuss"]],"n":55,"nb":15,"lw":false,"hw":""},{"k":6,"id":"2022-01","g":9.16,"ga":"belegt","w":2,"wa":"vermutlich","st":"abgeschlossen","bl":"9,1 Punkte","wr":[["2 WP","7,1 + Freischuss unbekannt"]],"n":30,"nb":14,"lw":false,"hw":""},{"k":7,"id":"2022-03","g":8.59,"ga":"belegt","w":1,"wa":"vermutlich","st":"abgeschlossen","bl":"8,5 Punkte","wr":[["1 WP","8,6 ohne Freischuss"]],"n":46,"nb":12,"lw":false,"hw":""},{"k":8,"id":"2022-05","g":8.6,"ga":"belegt","w":2,"wa":"vermutlich","st":"abgeschlossen","bl":"8,6 Punkte","wr":[["2 WP","7,3 + Freischuss unbekannt"],["1 WP","keine Zusage bekannt<br>7,3 + Freischuss unbekannt abgelehnt"]],"n":28,"nb":5,"lw":false,"hw":""},{"k":9,"id":"2022-07","g":8.75,"ga":"belegt","w":1,"wa":"vermutlich","st":"abgeschlossen","bl":"8,7 Punkte","wr":[["1 WP","7,0 + Freischuss unbekannt"]],"n":51,"nb":4,"lw":false,"hw":""},{"k":10,"id":"2022-09","g":8.6,"ga":"belegt","w":1,"wa":"vermutlich","st":"abgeschlossen","bl":"8,6 Punkte","wr":[["1 WP","7,0 + Freischuss unbekannt"]],"n":15,"nb":7,"lw":false,"hw":""},{"k":11,"id":"2022-11","g":8.33,"ga":"belegt","w":null,"wa":"","st":"abgeschlossen","bl":"8,3 Punkte","wr":[["Warteliste","keine Angaben"]],"n":39,"nb":13,"lw":false,"hw":""},{"k":12,"id":"2023-01","g":9.89,"ga":"ungefaehr","w":1,"wa":"vermutlich","st":"abgeschlossen","bl":"9,8 Punkte","wr":[["1 WP","7,1 + Freischuss unbekannt"]],"n":18,"nb":4,"lw":false,"hw":""},{"k":13,"id":"2023-03","g":6.5,"ga":"ungefaehr","w":null,"wa":"","st":"abgeschlossen","bl":"6,5 Punkte","wr":[["Warteliste","keine Angaben"]],"n":11,"nb":3,"lw":false,"hw":""},{"k":14,"id":"2023-05","g":6.5,"ga":"ungefaehr","w":null,"wa":"","st":"abgeschlossen","bl":"6,5 Punkte","wr":[["Warteliste","keine Angaben"]],"n":21,"nb":6,"lw":false,"hw":""},{"k":15,"id":"2023-07","g":7.5,"ga":"belegt","w":null,"wa":"","st":"abgeschlossen","bl":"7,5 Punkte","wr":[["Warteliste","keine Angaben"]],"n":10,"nb":5,"lw":false,"hw":""},{"k":16,"id":"2023-09","g":5.0,"ga":"ungefaehr","w":null,"wa":"","st":"abgeschlossen","bl":"5,0 Punkte","wr":[["Warteliste","keine Angaben"]],"n":9,"nb":3,"lw":false,"hw":""},{"k":17,"id":"2023-11","g":6.03,"ga":"ungefaehr","w":null,"wa":"","st":"abgeschlossen","bl":"6,0 Punkte","wr":[["Warteliste","keine Angaben"]],"n":27,"nb":10,"lw":false,"hw":""},{"k":18,"id":"2024-01","g":8.4,"ga":"ungefaehr","w":null,"wa":"","st":"abgeschlossen","bl":"8,4 Punkte","wr":[["Warteliste","keine Angaben"]],"n":13,"nb":5,"lw":false,"hw":""},{"k":19,"id":"2024-03","g":7.75,"ga":"belegt","w":1,"wa":"vermutlich","st":"abgeschlossen","bl":"7,7 Punkte","wr":[["1 WP","6,4 + Freischuss unbekannt"]],"n":14,"nb":4,"lw":false,"hw":""},{"k":20,"id":"2024-05","g":8.53,"ga":"belegt","w":null,"wa":"","st":"abgeschlossen","bl":"8,5 Punkte","wr":[["Warteliste","keine Angaben"]],"n":19,"nb":5,"lw":false,"hw":""},{"k":21,"id":"2024-07","g":9.1,"ga":"belegt","w":null,"wa":"","st":"abgeschlossen","bl":"9,1 Punkte","wr":[["Warteliste","keine Angaben"]],"n":20,"nb":4,"lw":false,"hw":""},{"k":22,"id":"2024-09","g":8.99,"ga":"ungefaehr","w":null,"wa":"","st":"abgeschlossen","bl":"8,9 Punkte","wr":[["Warteliste","keine Angaben"]],"n":13,"nb":1,"lw":false,"hw":""},{"k":23,"id":"2024-11","g":9.5,"ga":"belegt","w":1,"wa":"vermutlich","st":"abgeschlossen","bl":"9,5 Punkte","wr":[["1 WP","6,2 + Freischuss unbekannt"]],"n":27,"nb":4,"lw":false,"hw":""},{"k":24,"id":"2025-01","g":9.3,"ga":"belegt","w":1,"wa":"vermutlich","st":"abgeschlossen","bl":"9,3 Punkte","wr":[["1 WP","8,4 + Freischuss unbekannt"]],"n":15,"nb":3,"lw":false,"hw":""},{"k":25,"id":"2025-03","g":9.4,"ga":"belegt","w":1,"wa":"vermutlich","st":"abgeschlossen","bl":"9,4 Punkte","wr":[["1 WP","8,5 + Freischuss<br>6,7 ohne Freischuss abgelehnt"]],"n":23,"nb":8,"lw":false,"hw":""},{"k":26,"id":"2025-05","g":9.3,"ga":"ungefaehr","w":1,"wa":"vermutlich","st":"abgeschlossen","bl":"9,3 Punkte","wr":[["1 WP","8,7 + Freischuss<br>8,7 ohne Freischuss abgelehnt"]],"n":25,"nb":5,"lw":false,"hw":""},{"k":27,"id":"2025-07","g":9.83,"ga":"belegt","w":1,"wa":"vermutlich","st":"abgeschlossen","bl":"9,8 Punkte","wr":[["1 WP","8,7 + Freischuss<br>8,0 + Freischuss abgelehnt"]],"n":21,"nb":5,"lw":false,"hw":""},{"k":28,"id":"2025-09","g":9.9,"ga":"belegt","w":1,"wa":"vermutlich","st":"abgeschlossen","bl":"9,9 Punkte","wr":[["1 WP","8,9 + Freischuss<br>8,3 + Freischuss abgelehnt"]],"n":23,"nb":3,"lw":false,"hw":""},{"k":29,"id":"2025-11","g":11.25,"ga":"ungefaehr","w":2,"wa":"vermutlich","st":"abgeschlossen","bl":"11,2 Punkte","wr":[["2 WP","6,7 + Freischuss unbekannt"],["1 WP","keine Zusage bekannt<br>8,8 + Freischuss abgelehnt"]],"n":18,"nb":2,"lw":true,"hw":"Deutlicher Ausreißer nach oben."},{"k":30,"id":"2026-01","g":10.6,"ga":"ungefaehr","w":1,"wa":"vermutlich","st":"abgeschlossen","bl":"10,6 Punkte","wr":[["1 WP","8,8 + Freischuss<br>8,6 ohne Freischuss abgelehnt"]],"n":32,"nb":1,"lw":true,"hw":""},{"k":31,"id":"2026-03","g":8.8,"ga":"ungefaehr","w":2,"wa":"vermutlich","st":"abgeschlossen","bl":"8,8 Punkte","wr":[["2 WP","7,5 + Freischuss<br>8,2 ohne Freischuss abgelehnt"]],"n":36,"nb":4,"lw":false,"hw":""},{"k":32,"id":"2026-05","g":9.91,"ga":"ungefaehr","w":3,"wa":"vermutlich","st":"abgeschlossen","bl":"9,9 Punkte","wr":[["3 WP","8,2 ohne Freischuss"],["2 WP","keine Zusage bekannt<br>8,4 + Freischuss abgelehnt"]],"n":23,"nb":3,"lw":false,"hw":""},{"k":33,"id":"2026-07","g":10.92,"ga":"belegt","w":3,"wa":"vermutlich","st":"abgeschlossen","bl":"10,9 Punkte","wr":[["3 WP","7,1 + Freischuss unbekannt"]],"n":19,"nb":4,"lw":false,"hw":""},{"k":34,"id":"2026-09","g":9.91,"ga":"belegt","w":3,"wa":"vermutlich","st":"abgeschlossen","bl":"9,9 Punkte","wr":[["3 WP","6,0 + Freischuss unbekannt"]],"n":22,"nb":5,"lw":false,"hw":""},{"k":35,"id":"2026-11","g":10.5,"ga":"belegt","w":1,"wa":"vermutlich","st":"abgeschlossen","bl":"10,5 Punkte","wr":[["1 WP","9,6 + Freischuss<br>8,3 + Freischuss abgelehnt"]],"n":25,"nb":3,"lw":true,"hw":""},{"k":36,"id":"2027-01","g":10.42,"ga":"belegt","w":1,"wa":"vermutlich","st":"laufend","bl":"10,4 Punkte","wr":[["1 WP","9,5 + Freischuss"]],"n":26,"nb":2,"lw":true,"hw":""}],"prog":[{"k":37,"id":"2027-03","ref":31,"g":8.8,"w":2,"bl":"8,8 Punkte","wr":[["Warteliste","2 WP"]]},{"k":38,"id":"2027-05","ref":32,"g":9.91,"w":3,"bl":"9,9 Punkte","wr":[["Warteliste","3 WP"]]},{"k":39,"id":"2027-07","ref":33,"g":10.92,"w":3,"bl":"10,9 Punkte","wr":[["Warteliste","3 WP"]]},{"k":40,"id":"2027-09","ref":34,"g":9.91,"w":3,"bl":"9,9 Punkte","wr":[["Warteliste","3 WP"]]},{"k":41,"id":"2027-11","ref":35,"g":10.5,"w":1,"bl":"10,5 Punkte","wr":[["Warteliste","1 WP"]]}],"monate":[{"i":0,"avg":9.5486,"avg_txt":"9,5","n":7,"k_letzt":36,"k_vorher":30,"tend":"–","schw":0.7816666666666666,"max_v":10.6,"max_k":30,"min_v":8.4,"min_k":18},{"i":1,"avg":8.3733,"avg_txt":"8,3","n":6,"k_letzt":31,"k_vorher":25,"tend":"–","schw":1.2399999999999998,"max_v":9.4,"max_k":25,"min_v":6.5,"min_k":13},{"i":2,"avg":8.6383,"avg_txt":"8,6","n":6,"k_letzt":32,"k_vorher":26,"tend":"+","schw":1.1800000000000002,"max_v":9.91,"max_k":32,"min_v":6.5,"min_k":14},{"i":3,"avg":9.15,"avg_txt":"9,1","n":6,"k_letzt":33,"k_vorher":27,"tend":"+","schw":0.9440000000000002,"max_v":10.92,"max_k":33,"min_v":7.5,"min_k":15},{"i":4,"avg":8.45,"avg_txt":"8,4","n":6,"k_letzt":34,"k_vorher":28,"tend":"+","schw":1.7619999999999998,"max_v":9.91,"max_k":34,"min_v":5.0,"min_k":16},{"i":5,"avg":9.1017,"avg_txt":"9,1","n":6,"k_letzt":35,"k_vorher":29,"tend":"–","schw":1.7879999999999998,"max_v":11.25,"max_k":29,"min_v":6.03,"min_k":17}],"monate_text":["<b>+</b> / <b>–</b> Werte zuletzt gestiegen / gesunken","Die höchsten Anforderungen hat im Durchschnitt der <b>Januar</b> mit 9,5 Punkten. Die niedrigsten Anforderungen hat der <b>März</b> mit 8,3 Punkten.","<b>November</b> hat die größten Schwankungen <span style=\"white-space:nowrap\">(ø 1,7 Punkte)</span>, <b>Januar</b> die niedrigsten <span style=\"white-space:nowrap\">(ø 0,7 Punkte)</span>."],"wenig":3,"modell":{"zyk":{"31":{"g":8.8,"w":2,"st":"teilweise","r":8.395},"32":{"g":9.91,"w":3,"st":"alle","r":null},"33":{"g":10.92,"w":3,"st":"alle","r":null},"34":{"g":9.91,"w":3,"st":"alle","r":null},"35":{"g":10.5,"w":1,"st":"teilweise","r":9.98},"36":{"g":10.42,"w":1,"st":"alle","r":null}},"laeufe":4000,"seed":11,"horizont":14,"prognose_n":6,"streuung_n":12},"wz":[{"note":"< 7","n":38,"mittel":1.82,"median":2.0,"sofort":0.211},{"note":"7 – <8","n":75,"mittel":1.39,"median":1,"sofort":0.16},{"note":"8 – <9","n":95,"mittel":0.84,"median":1,"sofort":0.463},{"note":"9 – <10","n":97,"mittel":0.26,"median":0,"sofort":0.804},{"note":"≥ 10","n":94,"mittel":0.09,"median":0.0,"sofort":0.936},{"note":"ohne Note","n":63,"mittel":1.22,"median":1,"sofort":0.27}],"fest":{"wartezeit_olg":"bis zu 10 Monate","standorte":[["Darmstadt, Frankfurt, Gießen, Kassel, Wiesbaden","jeder Termin"],["Fulda, Limburg","Jan, Mai, Sep"],["Hanau, Marburg","Mär, Jul, Nov"]],"nrw_wert":"1.700"}};
+const MON=["Jan","Mär","Mai","Jul","Sep","Nov"],MONL=["Januar","März","Mai","Juli","September","November"];
+const {NOW,LAST,LASTD,termine:TERM,prog:PROG,modell:MOD,fest:FEST}=DATA;
+const lab=k=>MON[k%6]+" "+(2021+Math.floor(k/6)),sh=k=>MON[k%6]+" "+(21+Math.floor(k/6)),labL=k=>MONL[k%6]+" "+(2021+Math.floor(k/6));
+const de=(v,d=1)=>(Math.floor(v*10**d+1e-9)/10**d).toFixed(d).replace(".",",");  /* 2026-12-20: immer abrunden */
+const $=id=>document.getElementById(id);
+const gv=k=>k<=LASTD?TERM[k].g:PROG[k-NOW].g, wv=k=>k<=LASTD?TERM[k].w:PROG[k-NOW].w;
+const NRW={a:21,b:30,t:"NRW stellt weniger Referendare ein",tip:'<p>Von Juli 2024 bis Ende 2025 hat NRW die Zahl der Neueinstellungen reduziert (<a href="https://www.lto.de/karriere/jura-referendariat/stories/detail/referendariat-stellenkuerzung-nrw-justizministerium-limbach" target="_blank" rel="noopener">Quelle</a>).</p><p>Seit 2026 stellt NRW wieder mehr Referendare ein (<a href="https://www.beck-aktuell.de/ausbildung-und-karriere/studium-referendariat/nrw-rechtsreferendare-neueinstellungen-2026-2026-02-02" target="_blank" rel="noopener">Quelle</a>).</p>'};
+
+/* Kopf, Kurzinfos */
+$("kopf").textContent=DATA.kopf;
+$("wzo").textContent=FEST.wartezeit_olg;
+$("sto").innerHTML=FEST.standorte.map(([a,b])=>`<div class="so"><span class="st">${a}</span> <span class="mt">${b}</span></div>`).join("");
+
+
+/* Tabs */
+/* 2026-12-20 19:23: keine Tabs mehr, alles auf einer Seite */
+
+/* Diagramme */
+const NS="http://www.w3.org/2000/svg";
+function el(p,n,a){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e}
+let sel=LASTD;
+function chart(box,o){box.innerHTML="";const Wd=box.clientWidth;if(!Wd)return;const H=o.h,m={l:40,r:6,t:46,b:26};
+ const s=el(box,"svg",{viewBox:`0 0 ${Wd} ${H}`,height:H,role:"img","aria-label":o.al}),X=k=>m.l+k*(Wd-m.l-m.r)/LAST,Y=v=>m.t+(o.max-v)*(H-m.t-m.b)/(o.max-o.min),st=(Wd-m.l-m.r)/LAST;
+ const ax=m.l-6;/* 2026-12-20: nur ungerade Noten beschriftet; ungerade kräftiger, gerade blasser, beide 25 % weniger intensiv */
+ o.ticks.forEach(v=>{el(s,"line",{class:"gl gv"+(v%2?" ev":""),x1:ax-11.2,x2:Wd-m.r,y1:Y(v),y2:Y(v)});if(v%2)el(s,"text",{x:ax-14,y:Y(v)+4,"text-anchor":"end"}).textContent=o.tf(v)});
+ for(let yr=1;yr<=6;yr++)el(s,"line",{class:"yl",x1:X(yr*6-.5),x2:X(yr*6-.5),y1:Y(11.5),y2:H-m.b+11.2});
+ for(let yr=0;yr<7;yr++)el(s,"text",{x:X(yr*6+2.5),y:H-m.b+16,"text-anchor":"middle"}).textContent=String(2021+yr);
+ for(let k=0;k<=LAST;k++)el(s,"line",{class:"mt2",x1:X(k),x2:X(k),y1:H-m.b-2.5,y2:H-m.b+2.5});
+ el(s,"line",{class:"axl",x1:ax-14,x2:Wd-2,y1:H-m.b,y2:H-m.b});el(s,"line",{class:"axl",x1:ax,x2:ax,y1:m.t-8,y2:H-m.b+14});
+ el(s,"path",{class:"axa",d:`M${Wd-7} ${H-m.b-3.5}L${Wd-2} ${H-m.b}L${Wd-7} ${H-m.b+3.5}`});el(s,"path",{class:"axa",d:`M${ax-3.5} ${m.t-3}L${ax} ${m.t-8}L${ax+3.5} ${m.t-3}`});
+ /* NRW-Markierung (2026-12-20): eine Klammer von Juli 2024 bis Januar 2026, ein Schriftzug */
+ const r=Math.max(2.5,Math.min(3.8,st*.45));
+ if(o.nrw){const xa=X(NRW.a),xb=X(NRW.b),yb=26,g=el(s,"g",{class:"nrwg",role:"button","aria-label":NRW.t+", Erklärung"});
+  [NRW.a,NRW.b].forEach(k=>{const nv=k<=LASTD?o.val(k):o.mu(k);el(s,"line",{class:"nrw",x1:X(k),x2:X(k),y1:yb,y2:nv==null?H-m.b:Y(nv)-r-2})});
+  el(s,"line",{class:"nrw",x1:xa,x2:xb,y1:yb,y2:yb});
+  const e=el(g,"text",{class:"nrwt",x:(xa+xb)/2,y:yb-6,"text-anchor":"middle"});e.textContent=NRW.t;const sx=el(e,"tspan",{class:"ac sx",dy:-4});sx.textContent="*";
+  const w=e.getComputedTextLength();let cx=Math.max(ax+w/2,Math.min(Wd-2-w/2,(xa+xb)/2));e.setAttribute("x",cx);
+  g.addEventListener("click",ev=>{ev.stopPropagation();let d=box.querySelector(".ntip");if(d){d.remove();return}d=document.createElement("div");d.className="ntip";d.innerHTML=NRW.tip;box.appendChild(d);const sc=box.clientWidth/Wd,bb=g.getBBox();let l=Math.max(0,Math.min((bb.x+bb.width/2)*sc-d.offsetWidth/2,box.clientWidth-d.offsetWidth));d.style.left=l+"px";d.style.top=(bb.y+bb.height+6)*sc+"px"})}
+ /* Linie */
+ let p="",last=null,lk=null;for(let k=0;k<=LASTD;k++){const v=o.val(k);if(v==null)continue;p+=(last==null?"M":"L")+X(k)+" "+Y(v);last=k;lk=k}
+ el(s,"path",{class:"ln",d:p});
+ let q="M"+X(lk)+" "+Y(o.val(lk));for(let k=NOW;k<=LAST;k++)q+="L"+X(k)+" "+Y(o.mu(k));el(s,"path",{class:"pr",d:q});
+ const pts=[],cs={};
+ for(let k=0;k<=LASTD;k++){const v=o.val(k);if(v!=null){const hl=o.lw&&o.lw(k);cs[k]=el(s,"circle",{class:"dt"+(o.lw?" h":"")+(hl?" lw":""),cx:X(k),cy:Y(v),r:hl?r-.8:r});pts.push([k,v,o.pre(k),o.suf(k)])}}
+ for(let k=NOW;k<=LAST;k++){cs[k]=el(s,"circle",{class:"dt p",cx:X(k),cy:Y(o.mu(k)),r});pts.push([k,o.mu(k),"",""])}
+ /* 2026-12-20: roter Kreis statt Pfeil; Klick hält die Anzeige fest, nächster Klick löst sie */
+ const ar=el(s,"circle",{class:"sel",r:r+3.2,cx:0,cy:0}),pr=el(s,"circle",{class:"sel",r:r+3.2,cx:0,cy:0,visibility:"hidden"});let pin=null;
+ const mark=k=>{const c=cs[k];if(!c){ar.setAttribute("visibility","hidden");return}ar.setAttribute("visibility","visible");ar.setAttribute("cx",c.getAttribute("cx"));ar.setAttribute("cy",c.getAttribute("cy"))};mark(sel);
+ const tip=document.createElement("div");tip.className="tt";tip.hidden=true;box.appendChild(tip);
+ tip.classList.add("det");const showT=p=>{const sc=box.clientWidth/Wd;tip.innerHTML=det(p[0]);tip.hidden=false;tip.style.left=X(p[0])*sc+"px";tip.classList.add("dn");mark(p[0]);
+  {const bb=box.getBoundingClientRect(),cr=box.closest(".card").getBoundingClientRect(),h=tip.offsetHeight,py=Y(p[1])*sc,lo=cr.top-bb.top+4,hi=cr.bottom-bb.top-4-h;
+   tip.style.top=(py+18)*1+"px"}  /* 2026-12-20 19:47: etwas tiefer */
+  const b=tip.getBoundingClientRect(),bb=box.getBoundingClientRect();if(b.left<bb.left)tip.style.left=parseFloat(tip.style.left)+(bb.left-b.left)+"px";if(b.right>bb.right)tip.style.left=parseFloat(tip.style.left)-(b.right-bb.right)+"px"};
+ const gd=el(s,"line",{class:"guide",y1:m.t,y2:H-m.b,visibility:"hidden"});
+ /* 2026-12-20 19:02: Monat und Jahr am oberen Ende der beweglichen Linie, vor allen anderen Elementen */
+ const gt=el(s,"text",{class:"gdl","text-anchor":"middle",y:m.t-5,visibility:"hidden"});
+ const gdOn=k=>{gt.textContent=MON[k%6]+" ’"+String(21+Math.floor(k/6));s.appendChild(gt);const w=gt.getComputedTextLength();gt.setAttribute("x",Math.max(ax+w/2+6,Math.min(Wd-2-w/2,X(k))));gt.setAttribute("visibility","visible")};
+ const near=e=>{const b=s.getBoundingClientRect(),x=(e.clientX-b.left)*Wd/b.width;let best=pts[0];for(const p of pts)if(Math.abs(X(p[0])-x)<Math.abs(X(best[0])-x))best=p;return best};
+ /* 2026-12-20 18:57: Linie und Kreis folgen immer der Maus; Anzeige nur per Klick, bleibt bis zum nächsten Klick */
+ const mv=e=>{const b=s.getBoundingClientRect();if((e.clientY-b.top)*H/b.height<m.t-6){(gd.setAttribute("visibility","hidden"),gt.setAttribute("visibility","hidden"));if(pin==null){tip.hidden=true;mark(sel)}else mark(pin);return}const best=near(e);gd.setAttribute("x1",X(best[0]));gd.setAttribute("x2",X(best[0]));gd.setAttribute("visibility","visible");gdOn(best[0]);if(pin==null)tip.hidden=true;mark(best[0])};
+ s.addEventListener("pointermove",mv);
+ const unpin=()=>{pin=null;tip.hidden=true;pr.setAttribute("visibility","hidden");(gd.setAttribute("visibility","hidden"),gt.setAttribute("visibility","hidden"));mark(sel)};
+ s.addEventListener("pointerdown",e=>{if(e.target.closest(".nrwg"))return;const b=s.getBoundingClientRect();if((e.clientY-b.top)*H/b.height<m.t-6)return;const p=near(e);if(p[0]===pin)return;  /* 2026-12-20 19:05: Klick auf anderen Punkt wechselt die Box direkt; schließen nur durch Klick außerhalb der Grafik */
+ showT(p);setSel(p[0]);pin=p[0];const c=cs[p[0]];pr.setAttribute("cx",c.getAttribute("cx"));pr.setAttribute("cy",c.getAttribute("cy"));pr.setAttribute("visibility","visible")});
+ s.addEventListener("pointerleave",e=>{if(e.pointerType!=="mouse")return;(gd.setAttribute("visibility","hidden"),gt.setAttribute("visibility","hidden"));if(pin==null){tip.hidden=true;mark(sel)}else mark(pin)});
+ document.addEventListener("pointerdown",e=>{if(!box.contains(e.target)){if(pin!=null)unpin();else{tip.hidden=true;(gd.setAttribute("visibility","hidden"),gt.setAttribute("visibility","hidden"))}}});
+ box.showDet=k=>{const p=pts.find(q=>q[0]===k);if(p)showT(p)}}
+function mchart(box,o){box.innerHTML="";const W0=box.clientWidth;if(!W0)return;  /* 2026-12-20: halbe Größe, nur Durchschnitt je Monat, Text rechts */
+ const M=DATA.monate,lo=Math.min(...M.map(x=>x.avg))-.75,hi=Math.max(...M.map(x=>x.avg))+.75;
+ const wrap=document.createElement("div");wrap.className="mv";box.appendChild(wrap);const gb=document.createElement("div");gb.className="mvg";wrap.appendChild(gb);
+ const Wd=gb.clientWidth,H=o.h,m={l:34,r:6,t:14,b:24};
+ const s=el(gb,"svg",{viewBox:`0 0 ${Wd} ${H}`,height:H,role:"img","aria-label":"Durchschnittliche Bestenliste je Einstellungsmonat"}),bw=(Wd-m.l-m.r)/6,X=i=>m.l+bw*(i+.5),Y=v=>m.t+(hi-v)*(H-m.t-m.b)/(hi-lo),ax=m.l-6;
+ for(let v=Math.ceil(lo+1e-9);v<hi;v++){el(s,"line",{class:"gl",x1:ax-11.2,x2:Wd-m.r,y1:Y(v),y2:Y(v)});el(s,"text",{x:ax-14,y:Y(v)+4,"text-anchor":"end"}).textContent=v}
+ for(let i=0;i<6;i++){el(s,"line",{class:"mt2",x1:X(i),x2:X(i),y1:H-m.b-2.5,y2:H-m.b+2.5});el(s,"text",{x:X(i),y:H-5,"text-anchor":"middle"}).textContent=MON[i]}
+ el(s,"line",{class:"axl",x1:ax-14,x2:Wd-2,y1:H-m.b,y2:H-m.b});el(s,"line",{class:"axl",x1:ax,x2:ax,y1:m.t-8,y2:H-m.b+14});
+ el(s,"path",{class:"axa",d:`M${Wd-7} ${H-m.b-3.5}L${Wd-2} ${H-m.b}L${Wd-7} ${H-m.b+3.5}`});el(s,"path",{class:"axa",d:`M${ax-3.5} ${m.t-3}L${ax} ${m.t-8}L${ax+3.5} ${m.t-3}`});
+ el(s,"path",{class:"ln",d:M.map((x,i)=>(i?"L":"M")+X(i)+" "+Y(x.avg)).join("")});
+ const mc={};M.forEach((x,i)=>{mc[i]=el(s,"circle",{class:"dt",cx:X(i),cy:Y(x.avg),r:3.5});if(x.tend!=="=")el(s,"text",{class:"mvs",x:X(i),y:x.tend==="+"?Y(x.avg)-8:Y(x.avg)+15,"text-anchor":"middle"}).textContent=x.tend});
+ /* Hover wie im Verlauf, nur Punktzahl (2026-12-20) */
+ const tip=document.createElement("div");tip.className="tt det dn mvtt";tip.hidden=true;gb.style.position="relative";gb.appendChild(tip);
+ const gd=el(s,"line",{class:"guide",y1:m.t,y2:H-m.b,visibility:"hidden"});
+ const hide=()=>{tip.hidden=true;gd.setAttribute("visibility","hidden")};
+ const mv=e=>{const b=s.getBoundingClientRect(),x=(e.clientX-b.left)*Wd/b.width;let i=Math.max(0,Math.min(5,Math.round((x-m.l)/bw-.5)));const sc=b.width/Wd;
+  tip.textContent=`ø ${M[i].avg_txt} Punkte`;/* 2026-12-20 20:17 */tip.hidden=false;gd.setAttribute("x1",X(i));gd.setAttribute("x2",X(i));gd.setAttribute("visibility","visible");
+  tip.style.left=X(i)*sc+"px";tip.style.top=(Y(M[i].avg)+12+(M[i].tend==="–"?10:0))*sc+"px";const r=tip.getBoundingClientRect(),g=gb.getBoundingClientRect();
+  if(r.left<g.left)tip.style.left=parseFloat(tip.style.left)+(g.left-r.left)+"px";if(r.right>g.right)tip.style.left=parseFloat(tip.style.left)-(r.right-g.right)+"px"};
+ s.addEventListener("pointermove",mv);s.addEventListener("pointerdown",mv);s.addEventListener("pointerleave",e=>{if(e.pointerType==="mouse")hide()});
+ document.addEventListener("pointerdown",e=>{if(!gb.contains(e.target))hide()});
+ gb.showMv=i=>{const b=s.getBoundingClientRect();mv({clientX:b.left+X(i)*b.width/Wd})};
+ const tx=document.createElement("div");tx.className="mvt";tx.innerHTML=DATA.monate_text.map(t=>`<p>${t}</p>`).join("");wrap.appendChild(tx)}
+
+/* Details je Termin (Hover-Anzeige der Grafik) */
+function det(k){const rows=k>LASTD?PROG[k-NOW]:TERM[k];
+ let h=`<div class="th">${labL(k)}${k>LASTD?' <span class="mt">Prognose basierend auf Vorjahreswert</span>':""}</div><dl><dt>Bestenliste</dt><dd>${rows.bl}</dd>`;  /* 2026-12-20 19:42 */
+ rows.wr.forEach(([a,t])=>h+=`<dt>${a}</dt><dd>${t}</dd>`);return h+"</dl>"}
+function setSel(k){sel=k}
+const VIEW={v:"t"};
+document.querySelectorAll(".seg").forEach(g=>g.querySelectorAll("button[data-v]").forEach(b=>b.onclick=()=>{VIEW[g.dataset.f]=b.dataset.v;g.querySelectorAll("button[data-v]").forEach(x=>x.setAttribute("aria-pressed",x===b));draw()}));
+function draw(){const gr=VIEW.v==="t"||VIEW.v==="m";$("vn").hidden=VIEW.v!=="t";$("fg").hidden=!gr;$("rcp").hidden=VIEW.v!=="c";$("ideasw").hidden=VIEW.v!=="i";if(!gr)return;
+ const box=$("fg"),val=k=>TERM[k].g,unc=k=>false;
+ if(VIEW.v==="m")mchart(box,{h:146});
+ else chart(box,{al:"Notengrenze ohne Wartepunkte je Termin, 2021 bis 2027, mit Prognose",h:319,min:4.25,max:11.75,ticks:[5,6,7,8,9,10,11],tf:v=>v,tt:v=>de(v)+" Punkte",val,unc,pre:k=>"",suf:k=>"",mu:k=>PROG[k-NOW].g,nrw:1,lw:k=>TERM[k].lw});
+}
+new ResizeObserver(()=>draw()).observe($("fg"));
+
+/* Rechner: Simulation (Annahmen siehe Konzept, Abschnitt 3) */
+/* Annahme (Max, 20.12.2026): Jeder künftige Termin verläuft wie der gleiche Termin ein Jahr vorher. */
+const REF=k=>{while(k>LASTD)k-=6;return k};
+function zul(n,fs,w,k){const z=MOD.zyk[REF(k)];if(!z)return false;if(z.g!=null&&n>=z.g)return true;if(z.w==null)return false;if(w>z.w)return true;
+ if(w===z.w){if(z.st==="keiner")return false;if(z.st==="teilweise")return n+(fs?1:0)>=z.r;return true}return false}
+function prog(n,fs,w0,k0,H){let w=w0;for(let h=0;h<H;h++){if(zul(n,fs,w,k0+h))return h;w++}return -1}
+const tm=$("tm");for(let k=NOW;k<=LAST;k++)tm.add(new Option(labL(k),k));  /* 2026-12-21: März 2027 bis November 2027 */
+const TMK=["Jan","März","Mai","Juli","Sept","Nov"];
+$("tms").innerHTML=[...tm.options].map(o=>{const k=+o.value;return `<button type="button" role="radio" data-k="${k}"${Math.floor(k/6)!==Math.floor(NOW/6)?' class="ny"':""}><span class="m">${TMK[k%6]}</span><span class="y">${2021+Math.floor(k/6)}</span></button>`}).join("");
+const tmSync=()=>$("tms").querySelectorAll("button").forEach(b=>b.setAttribute("aria-checked",b.dataset.k===tm.value));
+$("tms").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;tm.value=b.dataset.k;tmSync();calc()});
+const tmShort=matchMedia("(max-width:350px)"),tmLab=()=>[...tm.options].forEach(o=>{const k=+o.value,m=MONL[k%6];o.text=(tmShort.matches?m.replace("September","Sept.").replace("November","Nov."):m)+" ’"+String(2021+Math.floor(k/6)).slice(2)});tmLab();tmShort.addEventListener("change",tmLab);
+let wp=0;
+function save(){try{localStorage.setItem("rh-in",JSON.stringify({n:$("note").value,fs:$("fs").checked,wp,tm:tm.value}))}catch(e){}}
+function load(){try{const s=JSON.parse(localStorage.getItem("rh-in")||"null");if(s){$("note").value=s.n||"";$("fs").checked=!!s.fs;wp=s.wp|0;if(s.tm)tm.value=s.tm}}catch(e){}if(!tm.value)tm.selectedIndex=0;setTimeout(tmSync);wp=Math.min(8,Math.max(0,wp|0))}
+function calc(){$("wp").textContent=wp;save();
+ const raw=$("note").value.trim().replace(",","."),n=parseFloat(raw),out=$("out");
+ if(!raw||!/^\d{1,2}(\.\d{1,2})?$/.test(raw)||n<4||n>18){out.innerHTML=`<h2>Voraussichtlicher Start</h2><p class="hint ph0" style="margin:0">${raw?"Bitte eine Note zwischen 4 und 18 eingeben.":"Gib deine Note ein, um deine Prognose zu sehen."}</p>`;return}
+ const k0=+tm.value,H=MOD.horizont,h=prog(n,$("fs").checked,wp,k0,H);
+ let top;
+ if(h===0)top=`<div class="v">${labL(k0)}</div><div class="w">keine Wartezeit</div>`;
+ else if(h>0)top=`<div class="v">${labL(k0+h)}</div><div class="w">~${2*h} Monate Wartezeit · ${wp+h} WP</div>`;
+ else top=`<div class="v">nach ${labL(k0+H-1)}</div><div class="w">mehr als ${2*H} Monate Wartezeit</div>`;
+ out.innerHTML=`<h2>${h===0?"Voraussichtlich direkt":"Voraussichtlicher Start"}</h2><div class="res">${top}</div>`}
+$("note").oninput=calc;$("fs").onchange=calc;tm.onchange=calc;
+const nstep=(d,quiet)=>{const e=$("note"),raw=e.value.trim().replace(",","."),v=parseFloat(raw),dec=/\.\d\d$/.test(raw)?2:1,base=isNaN(v)?9.5:v,n=Math.min(18,Math.max(4,Math.round((base+d)*100)/100));e.value=n.toFixed(dec).replace(".",",");if(!quiet)calc()};
+let holdT=null,holdI=null,lastC=0;
+const stopHold=()=>{if(holdT||holdI){clearTimeout(holdT);clearInterval(holdI);holdT=holdI=null;calc()}};
+[["nm",-.1],["np",.1]].forEach(([id,d])=>{const b=$(id);
+ b.addEventListener("pointerdown",e=>{e.preventDefault();nstep(d);holdT=setTimeout(()=>{holdI=setInterval(()=>{nstep(d,true);if(Date.now()-lastC>200){lastC=Date.now();calc()}},70)},400)});
+ ["pointerup","pointerleave","pointercancel"].forEach(ev=>b.addEventListener(ev,stopHold));
+ b.addEventListener("click",e=>{if(e.detail===0)nstep(d)})});
+$("wm").onclick=()=>{wp=Math.max(0,wp-1);calc()};$("wpl").onclick=()=>{wp=Math.min(8,wp+1);calc()};
+
+/* Popups */
+document.addEventListener("click",e=>{const b=e.target.closest(".info");document.querySelectorAll(".info.open").forEach(x=>{if(x!==b)x.classList.remove("open")});if(b){b.classList.toggle("open");const tp=b.querySelector(".tip");if(tp&&b.classList.contains("open")&&!b.closest(".gt")){tp.style.translate="";const vw=document.documentElement.clientWidth,r=tp.getBoundingClientRect();if(r.right>vw-8)tp.style.translate=(vw-8-r.right)+"px 0";else if(r.left<8)tp.style.translate=(8-r.left)+"px 0"}}
+ if(!e.target.closest(".ntip")&&!e.target.closest(".nrwg"))document.querySelectorAll(".ntip").forEach(d=>d.remove())});
+window.RH={prog,zul,MOD,DATA,det};
+load();calc();
+draw();
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

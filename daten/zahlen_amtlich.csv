@@ -1,0 +1,21 @@
+termin_oder_jahr,groesse,wert,einheit,quelle_id,fundstelle
+2020,einstellungen,902,Personen,Q17,"S. 12, Übersicht eingestellte Referendare, Zeile Hessen"
+2021,einstellungen,839,Personen,Q13,"S. 12, Zeile Hessen"
+2022,einstellungen,883,Personen,Q14,"S. 24, Zeile Hessen"
+2023,einstellungen,842,Personen,Q15,"S. 24, Zeile Hessen"
+2024,einstellungen,887,Personen,Q16,"S. 26, Zeile Hessen"
+2024,bewerbungen,1766,Personen,Q09,"S. 1, Antwort zu Frage 1"
+2024,plaetze,939,Plätze,Q09,"S. 1, Antwort zu Frage 1"
+2024,wartezeit,"1,2",Monate,Q09,"S. 1, Antwort zu Frage 2"
+2024,wartezeit,2,Monate,Q09,"S. 1, Antwort zu Frage 3a"
+2024,wartezeit,"1,6",Monate,Q09,"S. 1, Antwort zu Frage 3b"
+2024,wartezeit,0,Monate,Q09,"S. 1, Antwort zu Frage 3c"
+2025-11,bewerbungen,581,Bewerbungen,Q09,"S. 3, Antwort zu Frage 6"
+2025-11,sonstiges,100,Plätze,Q09,"S. 3, Antwort zu Frage 6"
+2024,sonstiges,"21,4",Prozent,Q09,"S. 2, Antwort zu Frage 6"
+Stand 2025-12-19,wartezeit,bis zu 6,Monate,Q09,"S. 2, Antwort zu Frage 4/5"
+Stand 2026-12-19,wartezeit,bis zu 10,Monate,Q11,Absatz zu Wartezeiten
+Stand 2025-09-07,wartezeit,bis zu 6,Monate,Q24,Archivfassung 07.09.2025
+Stand 2026-05-18,wartezeit,bis zu 8,Monate,Q24,Archivfassung 18.05.2026
+2024-07,nrw_begrenzung,,,Q29,Absatz „Ab Juli 2024 werden die Einstellungen … begrenzt“
+2026,nrw_neueinstellungen,1700,Personen,Q28,Absatz zu Neueinstellungen
